@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VELQUO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #090909;
+      --offblack: #111111;
+      --card: #161616;
+      --border: #222222;
+      --white: #f5f5f0;
+      --gray: #888880;
+      --accent: #c8ff00;
+      --accent2: #ff3c3c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor.hover { width: 40px; height: 40px; background: var(--white); }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 3rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(9,9,9,0.85);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.15em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+
+    nav ul { list-style: none; display: flex; gap: 2.5rem; }
+    nav ul a {
+      color: var(--gray);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--white); }
+
+    .nav-cart {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gray);
+      background: none; border: 1px solid var(--border);
+      padding: 0.5rem 1rem; border-radius: 2px;
+      cursor: none; transition: all 0.2s;
+    }
+    .nav-cart:hover { color: var(--white); border-color: var(--white); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 3rem 5rem 3rem;
+      animation: fadeUp 1s ease both;
+    }
+
+    .hero-tag {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block; width: 30px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      -webkit-text-stroke: 1px var(--white);
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--gray);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 380px;
+      margin-bottom: 3rem;
+    }
+
+    .hero-btns { display: flex; gap: 1rem; align-items: center; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--black);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      border: none; cursor: none;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--white); }
+
+    .btn-ghost {
+      color: var(--gray);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--white); }
+    .btn-ghost::after { content: '→'; transition: transform 0.2s; }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 1.2s ease both;
+    }
+
+    .hero-img-wrap {
+      position: absolute; inset: 0;
+      background: var(--offblack);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .hero-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1f1f1a 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem;
+    }
+
+    .hero-model-silhouette {
+      width: 180px; height: 380px;
+      background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+      clip-path: polygon(35% 0%, 65% 0%, 72% 15%, 68% 30%, 75% 100%, 25% 100%, 32% 30%, 28% 15%);
+      opacity: 0.6;
+    }
+
+    .hero-badge {
+      position: absolute; bottom: 3rem; right: 3rem;
+      border: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      background: rgba(9,9,9,0.8);
+      backdrop-filter: blur(8px);
+    }
+    .hero-badge .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .hero-badge .lbl {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* Ticker */
+    .ticker {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      padding: 0.8rem 0;
+      background: var(--offblack);
+    }
+    .ticker-inner {
+      display: flex; gap: 4rem;
+      animation: ticker 18s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker span {
+      font-size: 0.7rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gray);
+    }
+    .ticker span.accent { color: var(--accent); }
+
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Products */
+    .products {
+      padding: 6rem 3rem;
+    }
+
+    .section-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      letter-spacing: 0.05em;
+    }
+
+    .section-link {
+      font-size: 0.75rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gray);
+      text-decoration: none; display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s; padding-bottom: 0.2rem;
+    }
+    .section-link:hover { color: var(--accent); }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .product-card {
+      background: var(--black);
+      overflow: hidden;
+      position: relative;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .product-card:nth-child(1) { animation-delay: 0.1s; }
+    .product-card:nth-child(2) { animation-delay: 0.2s; }
+    .product-card:nth-child(3) { animation-delay: 0.3s; }
+    .product-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .product-img {
+      aspect-ratio: 3/4;
+      background: var(--card);
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .product-img-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.6s ease;
+    }
+    .product-card:hover .product-img-inner { transform: scale(1.04); }
+
+    .product-shape {
+      opacity: 0.25;
+    }
+
+    .product-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(9,9,9,0.7) 0%, transparent 50%);
+    }
+
+    .product-quick {
+      position: absolute; bottom: 1rem; left: 1rem; right: 1rem;
+      background: var(--accent);
+      color: var(--black);
+      text-align: center;
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.7rem;
+      transform: translateY(60px);
+      transition: transform 0.3s ease;
+      cursor: none;
+    }
+    .product-card:hover .product-quick { transform: translateY(0); }
+
+    .product-tag {
+      position: absolute; top: 1rem; left: 1rem;
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+      background: var(--accent2);
+      color: var(--white);
+    }
+
+    .product-info { padding: 1.2rem; }
+
+    .product-name {
+      font-size: 0.85rem; font-weight: 400;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+
+    .product-cat {
+      font-size: 0.7rem; color: var(--gray);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .product-price {
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .price-new {
+      font-size: 0.9rem; font-weight: 500;
+    }
+    .price-old {
+      font-size: 0.8rem; color: var(--gray);
+      text-decoration: line-through;
+    }
+
+    /* Banner */
+    .banner {
+      margin: 0 3rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+
+    .banner::before {
+      content: 'VELQUO';
+      position: absolute; right: -2rem; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12rem; line-height: 1;
+      color: rgba(255,255,255,0.03);
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    .banner-text h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .banner-text p {
+      color: var(--gray); font-size: 0.9rem;
+    }
+    .banner-text span { color: var(--accent); }
+
+    /* Categories */
+    .categories { padding: 6rem 3rem; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 280px 280px;
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .cat-card {
+      background: var(--card);
+      position: relative; overflow: hidden;
+      display: flex; align-items: flex-end;
+      padding: 2rem;
+      cursor: none;
+    }
+    .cat-card:first-child { grid-row: span 2; }
+
+    .cat-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s ease;
+    }
+    .cat-card:hover .cat-bg { transform: scale(1.05); }
+
+    .cat-bg-1 { background: linear-gradient(135deg, #1a1a1a, #0d0d0d); }
+    .cat-bg-2 { background: linear-gradient(135deg, #1f1a1a, #0d0d0d); }
+    .cat-bg-3 { background: linear-gradient(135deg, #1a1f1a, #0d0d0d); }
+    .cat-bg-4 { background: linear-gradient(135deg, #1a1a1f, #0d0d0d); }
+
+    .cat-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+    }
+
+    .cat-info { position: relative; z-index: 1; }
+    .cat-info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+    .cat-info span {
+      font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--gray);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 6rem;
+      border-top: 1px solid var(--border);
+      padding: 4rem 3rem 2rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-brand .logo { display: block; margin-bottom: 1rem; font-size: 1.8rem; }
+    .footer-brand p {
+      color: var(--gray); font-size: 0.85rem;
+      line-height: 1.7; max-width: 240px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.7rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--white);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col ul a {
+      color: var(--gray); font-size: 0.85rem;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+    }
+    .footer-bottom p {
+      font-size: 0.75rem; color: var(--gray); letter-spacing: 0.05em;
+    }
+    .footer-bottom span { color: var(--accent); }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gray); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { min-height: 50vh; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .cat-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .cat-card:first-child { grid-row: span 1; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      nav ul { display: none; }
+      .banner { flex-direction: column; gap: 2rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">VEL<span>Q</span>UO</a>
+  <ul>
+    <li><a href="#">Nieuw</a></li>
+    <li><a href="#">Heren</a></li>
+    <li><a href="#">Dames</a></li>
+    <li><a href="#">Sale</a></li>
+    <li><a href="#">Over ons</a></li>
+  </ul>
+  <button class="nav-cart">Winkelwagen (0)</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Nieuwe collectie — Lente 2026</div>
+    <h1>STIJL<br/>ZONDER<br/><em>GRENZEN</em></h1>
+    <p>Kleding die spreekt voor zichzelf. Tijdloze stukken voor mensen die weten wat ze willen — geen compromissen.</p>
+    <div class="hero-btns">
+      <a href="#producten" class="btn-primary">Shop nu</a>
+      <a href="#categorieen" class="btn-ghost">Bekijk collectie</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <div class="hero-placeholder">
+        <div class="hero-model-silhouette"></div>
+        <p style="color: var(--gray); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;">Voeg hier je foto toe</p>
+      </div>
+    </div>
+    <div class="hero-badge">
+      <div class="num">48+</div>
+      <div class="lbl">Nieuwe stukken</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <span>Gratis verzending vanaf €75</span>
+    <span class="accent">✦</span>
+    <span>Nieuwe collectie binnen</span>
+    <span class="accent">✦</span>
+    <span>30 dagen retourrecht</span>
+    <span class="accent">✦</span>
+    <span>Duurzame materialen</span>
+    <span class="accent">✦</span>
+    <span>Gemaakt in Europa</span>
+    <span class="accent">✦</span>
+    <span>Gratis verzending vanaf €75</span>
+    <span class="accent">✦</span>
+    <span>Nieuwe collectie binnen</span>
+    <span class="accent">✦</span>
+    <span>30 dagen retourrecht</span>
+    <span class="accent">✦</span>
+    <span>Duurzame materialen</span>
+    <span class="accent">✦</span>
+    <span>Gemaakt in Europa</span>
+    <span class="accent">✦</span>
+  </div>
+</div>
+
+<!-- PRODUCTEN -->
+<section class="products" id="producten">
+  <div class="section-header">
+    <h2 class="section-title">Uitgelicht</h2>
+    <a href="#" class="section-link">Alles bekijken →</a>
+  </div>
+  <div class="product-grid">
+
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg class="product-shape" width="120" height="200" viewBox="0 0 120 200">
+            <rect x="30" y="10" width="60" height="180" rx="4" fill="#333"/>
+            <rect x="10" y="30" width="20" height="80" rx="4" fill="#2a2a2a"/>
+            <rect x="90" y="30" width="20" height="80" rx="4" fill="#2a2a2a"/>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <div class="product-tag">Nieuw</div>
+        <div class="product-quick">In winkelmand</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Oversized Blazer</div>
+        <div class="product-cat">Heren · Jassen</div>
+        <div class="product-price">
+          <span class="price-new">€189</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg class="product-shape" width="100" height="200" viewBox="0 0 100 200">
+            <path d="M20,10 Q50,5 80,10 L90,80 Q70,90 50,88 Q30,90 10,80 Z" fill="#333"/>
+            <rect x="15" y="80" width="30" height="110" rx="2" fill="#2d2d2d"/>
+            <rect x="55" y="80" width="30" height="110" rx="2" fill="#2d2d2d"/>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <div class="product-quick">In winkelmand</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Slim Cargo Broek</div>
+        <div class="product-cat">Heren · Broeken</div>
+        <div class="product-price">
+          <span class="price-new">€95</span>
+          <span class="price-old">€130</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg class="product-shape" width="140" height="160" viewBox="0 0 140 160">
+            <path d="M10,40 Q70,10 130,40 L130,150 Q70,160 10,150 Z" fill="#333"/>
+            <path d="M10,40 Q40,20 70,30 L70,160 L10,150 Z" fill="#2a2a2a"/>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <div class="product-tag">Sale</div>
+        <div class="product-quick">In winkelmand</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Wrap Midi Rok</div>
+        <div class="product-cat">Dames · Rokken</div>
+        <div class="product-price">
+          <span class="price-new">€72</span>
+          <span class="price-old">€98</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg class="product-shape" width="120" height="180" viewBox="0 0 120 180">
+            <rect x="20" y="10" width="80" height="100" rx="40" fill="#333"/>
+            <rect x="30" y="100" width="60" height="70" rx="4" fill="#2d2d2d"/>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <div class="product-tag">Nieuw</div>
+        <div class="product-quick">In winkelmand</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Knit Turtleneck</div>
+        <div class="product-cat">Unisex · Truien</div>
+        <div class="product-price">
+          <span class="price-new">€115</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-text">
+    <h2>Tot <span>30% korting</span><br/>op geselecteerde stukken</h2>
+    <p>Alleen deze week — zolang de voorraad strekt.</p>
+  </div>
+  <a href="#" class="btn-primary">Bekijk sale</a>
+</div>
+
+<!-- CATEGORIEËN -->
+<section class="categories" id="categorieen">
+  <div class="section-header">
+    <h2 class="section-title">Shop per categorie</h2>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card">
+      <div class="cat-bg cat-bg-1"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-info">
+        <h3>Heren</h3>
+        <span>64 producten</span>
+      </div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-bg cat-bg-2"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-info">
+        <h3>Dames</h3>
+        <span>82 producten</span>
+      </div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-bg cat-bg-3"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-info">
+        <h3>Accessoires</h3>
+        <span>31 producten</span>
+      </div>
+    </div>
+    <div class="cat-card">
+      <div class="cat-bg cat-bg-4"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-info">
+        <h3>Sale</h3>
+        <span>28 producten</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">VEL<span>Q</span>UO</a>
+      <p>Tijdloze kleding voor mensen met een eigen stijl. Gemaakt met zorg, gedragen met trots.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Nieuw</a></li>
+        <li><a href="#">Heren</a></li>
+        <li><a href="#">Dames</a></li>
+        <li><a href="#">Accessoires</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <ul>
+        <li><a href="#">Over Velquo</a></li>
+        <li><a href="#">Duurzaamheid</a></li>
+        <li><a href="#">Maattabel</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Service</h4>
+      <ul>
+        <li><a href="#">Verzending</a></li>
+        <li><a href="#">Retourneren</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 <span>VELQUO</span>. Alle rechten voorbehouden.</p>
+    <p>Gemaakt met ♥ in België</p>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .product-card, .cat-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+</script>
+</body>
+</html>
